@@ -10,6 +10,7 @@ MINUTES=$(date +%01M)
 SECONDS=$(date +%01S)
 
 SWVERSTR=$(date +%02d%02m%Y)
+SWVERTIME=$(date +%02H%02M%02S)
 
 HEADER='../include/build_datetime.h'
 
@@ -32,6 +33,7 @@ echo "#define BUILD_HOUR 	$HOUR" >> $HEADER
 echo "#define BUILD_MINUTE 	$MINUTES" >> $HEADER
 echo "#define BUILD_SECOND 	$SECONDS" >> $HEADER
 echo "#define BUILD_SWVERSTR 	\"$SWVERSTR\"" >> $HEADER
+echo "#define BUILD_SWVERTIME 	\"$SWVERTIME\"" >> $HEADER
 echo $'\r\r' >> $HEADER
 echo $'#endif' >> $HEADER
 

@@ -37,6 +37,7 @@ typedef enum configuration_button_function_t {
 	BUTTON_SIMULATE_APRSIS_TIMEOUT = 8
 } configuration_button_function_t;
 
+uint32_t configuration_handler_check_compat_checksum (uint64_t in);
 uint32_t configuration_handler_check_crc (void);
 uint32_t configuration_handler_restore_default_first (void);
 uint32_t configuration_handler_restore_default_second (void);

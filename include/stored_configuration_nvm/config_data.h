@@ -102,6 +102,12 @@ typedef struct __attribute__ ((aligned (4))) config_data_mode_t {
 	// only for ParaMETEO
 	uint8_t powersave_aggresive_schedule_stop;
 
+	// starting from FA11
+	uint8_t fanet_transmit;
+
+	// starting from FA11
+	uint8_t fanet_receive;
+
 } config_data_mode_t;
 
 typedef struct __attribute__ ((aligned (4))) config_data_basic_t {
@@ -252,6 +258,18 @@ BUTTON_RESET_GSM_GPRS = 6,
 	 * only for ParaMETEO
 	 */
 	uint8_t wx_transmit_period_forced_aggresive_pwrsave;
+
+	/**
+	 * introduced in FA11 - separate coordinates for fanet frames
+	 * if for some reason they should be transmitted with different one
+	 */
+	float fanet_longitude;
+
+	/**
+	 * introduced in FA11 - separate coordinates for fanet frames
+	 * if for some reason they should be transmitted with different one
+	 */
+	float fanet_latitude;
 
 } config_data_basic_t;
 
@@ -498,23 +516,29 @@ typedef struct __attribute__ ((aligned (4))) config_data_gsm_t {
 
 } config_data_gsm_t;
 
+#define CONFIG_DATA_COMPAT_CHECKSUM_OFFSET		60ULL
+#define CONFIG_DATA_COMPAT_CHECKSUM(val)		((val) & 0xFULL) << CONFIG_DATA_COMPAT_CHECKSUM_OFFSET
+#define CONFIG_DATA_COMPAT_BIT(val)				(1 << val)
+
+#define CONFIG_DATA_COMPAT_FANET_TRX_LATLON		(1)
+
 /**
  * This structure holds compatibility numbers, which are used to check if
  * configuration data stored in the NVM is compatible with running software.
  * It is useful after firmware upgrade, which doesn't alter the configuration
  * data. Each config block has a separate entry here (like basic, mode, RTU).
- * During startup, if CRC verification is passed the software reads uint32_t
- * word for each config block, and compare with internally hardcoded value
- * If value in NVM is bigger than what application has, the app AND that
- * with a bitmask (also hardcoded) to check if it can safely ignore that.
+ * During startup, if CRC verification is passed the software reads uint64_t
+ * word for each configuration block. The word is a bitmask. Most significant
+ * nibble, four most significant bits (60, 61, 62, 63) are a sum of offsets
+ * of all bits from positions 0 to 59, which are set (to one). If any bit is
+ * set to one, it means that the configuration block has a configuration
+ * for considered feature, so the feature can use this block to configure
+ * itself - it shall not use preprogrammed sane defaults nor disable completely.
  *
  * If it cannot ignore, the configuration is too new and supposedly
  * not compatible. The application should then either restore default values,
- * or switch to different interpretation of that data - at least do something. 
+ * or switch to different interpretation of that data - do something sane. 
  *
- * If the value from NVM is less than value from application (but not equal!!!)
- * it is additionally ORed with another hardcoded bitmask. If a result of
- * this OR is bigger than application
  *
  *
  */
@@ -537,5 +561,6 @@ typedef struct __attribute__ ((aligned (4))) config_data_compatibility_version_t
 	uint64_t eight_block_compatibility_number;
 
 } config_data_compatibility_version_t;
+
 
 #endif /* CONFIG_DATA_H_ */

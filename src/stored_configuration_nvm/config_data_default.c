@@ -9,13 +9,14 @@
 // doesn't contains valid configuration data (CRC32 calculated from both sections is wrong). In such
 // case the software erases both sections and reprogram it from the default set stored somewhere
 // within .code section
-
 #include <stored_configuration_nvm/config_data.h>
 #include <stored_configuration_nvm/config_data_ptsensor.h>
 
 #include "io_default_vbat_scaling.h"
 
 #include "station_config.h"
+
+// clang-format off
 
 #ifndef _RTU_SLAVE_LENGHT_1
 #define _RTU_SLAVE_LENGHT_1 0x1
@@ -57,7 +58,7 @@
  *
  */
 const config_data_mode_t
-	__attribute__ ((section (".config_section_default.mode"))) config_data_mode_default = {
+__attribute__ ((section (".config_section_default.mode"))) config_data_mode_default = {
 #ifdef _DIGI
 		.digi = 1,
 #else
@@ -85,8 +86,9 @@ const config_data_mode_t
 #if ((!defined _PT_SENSOR_REFERENCE_RES) && (!defined _PT_SENSOR_TYPE))
 		.wx_pt_sensor = 0x00, // TODO: index 28 (4k1 reference resistor), 4-wire sensor
 #else
-		.wx_pt_sensor =
-			CONFIG_DATA_PTSENSOR_ASSEMBLE_CONFIG (_PT_SENSOR_TYPE, _PT_SENSOR_REFERENCE_RES),
+		.wx_pt_sensor = CONFIG_DATA_PTSENSOR_ASSEMBLE_CONFIG(
+				_PT_SENSOR_TYPE,
+				_PT_SENSOR_REFERENCE_RES),
 #endif
 
 #ifdef _DUST_SDS011_SERIAL
@@ -173,17 +175,14 @@ const config_data_mode_t
 		.powersave_aggresive_schedule_stop = 100,
 #endif
 
-};
+		};
 
 /**
  *
  */
 const config_data_basic_t
-	__attribute__ ((section (".config_section_default.basic"))) config_data_basic_default = {
-		.callsign = _CALL,
-		.ssid = _SSID,
-		.latitude = _LAT,
-		.longitude = _LON,
+__attribute__ ((section (".config_section_default.basic"))) config_data_basic_default = {
+		.callsign = _CALL, .ssid = _SSID, .latitude = _LAT, .longitude = _LON,
 #if (_LATNS == 'N')
 		.n_or_s = 'N',
 #else
@@ -284,16 +283,16 @@ const config_data_basic_t
 		.wx_transmit_period_forced_aggresive_pwrsave = 100,
 #endif
 
-};
+		};
 
 /**
  * Data sources for different parameters
  *
  */
 const config_data_wx_sources_t
-	__attribute__ ((section (".config_section_default.sources"))) config_data_wx_sources_default = {
+__attribute__ ((section (".config_section_default.sources"))) config_data_wx_sources_default = {
 
-		.temperature_telemetry = WX_SOURCE_INTERNAL,
+.temperature_telemetry = WX_SOURCE_INTERNAL,
 
 #ifdef _TEMPERATURE_INTERNAL
 		.temperature = WX_SOURCE_INTERNAL,
@@ -352,13 +351,13 @@ const config_data_wx_sources_t
 #ifdef _WIND_DAVIS
 														.wind = WX_SOURCE_DAVIS_SERIAL
 #endif
-};
+		};
 
 /**
  *
  */
 const config_data_umb_t
-	__attribute__ ((section (".config_section_default.umb"))) config_data_umb_default = {
+__attribute__ ((section (".config_section_default.umb"))) config_data_umb_default = {
 #ifdef _UMB_SLAVE_ID
 		.slave_id = _UMB_SLAVE_ID,
 #else
@@ -372,11 +371,9 @@ const config_data_umb_t
 #endif
 
 #if defined(_UMB_SLAVE_ID) && defined(_UMB_SLAVE_CLASS)
-		.channel_windspeed = _UMB_CHANNEL_WINDSPEED,
-		.channel_wingsusts = _UMB_CHANNEL_WINDGUSTS,
-		.channel_winddirection = _UMB_CHANNEL_WINDDIRECTION,
-		.channel_temperature = _UMB_CHANNEL_TEMPERATURE,
-		.channel_qnh = _UMB_CHANNEL_QFE,
+		.channel_windspeed = _UMB_CHANNEL_WINDSPEED, .channel_wingsusts = _UMB_CHANNEL_WINDGUSTS,
+		.channel_winddirection = _UMB_CHANNEL_WINDDIRECTION, .channel_temperature =
+		_UMB_CHANNEL_TEMPERATURE, .channel_qnh = _UMB_CHANNEL_QFE,
 #else
 		.channel_windspeed = 0xFFFF,
 		.channel_wingsusts = 0xFFFF,
@@ -385,18 +382,18 @@ const config_data_umb_t
 		.channel_qfe = 0xFFFF,
 #endif
 
-		.serial_speed = 19200};
+		.serial_speed = 19200 };
 
 /**
  *
  */
 const config_data_rtu_t
-	__attribute__ ((section (".config_section_default.rtu"))) config_data_rtu_default = {
-		.slave_speed = _RTU_SLAVE_SPEED,
+__attribute__ ((section (".config_section_default.rtu"))) config_data_rtu_default = { .slave_speed =
+_RTU_SLAVE_SPEED,
 
-		.slave_parity = _RTU_SLAVE_PARITY,
+.slave_parity = _RTU_SLAVE_PARITY,
 
-		.slave_stop_bits = _RTU_SLAVE_STOP_BITS,
+.slave_stop_bits = _RTU_SLAVE_STOP_BITS,
 
 #ifdef _RTU_SLAVE_FULL_WIND_DATA
 		.use_full_wind_data = 1,
@@ -553,15 +550,15 @@ const config_data_rtu_t
 
 		.slave_6_scaling_d = _RTU_SLAVE_SCALING_D_6,
 
-		.slave_6_unsigned_signed = 0};
+		.slave_6_unsigned_signed = 0 };
 
 #ifdef PARAMETEO
 
 const config_data_gsm_t
-	__attribute__ ((section (".config_section_default.gsm"))) config_data_gsm_default = {
-		.pin = "\0\0\0\0\0",
+__attribute__ ((section (".config_section_default.gsm"))) config_data_gsm_default = { .pin =
+		"\0\0\0\0\0",
 
-		.apn = _GSM_APN_NAME, // PlusGSM  - abonament
+.apn = _GSM_APN_NAME, // PlusGSM  - abonament
 		//.apn = "plus\0",				// PlusGSM  - karta
 		//.apn = "virgin-internet\0",			// Virgin Mobile
 
@@ -592,16 +589,22 @@ const config_data_gsm_t
 
 		.aprsis_server_port = _GSM_APRSIS_PORT,
 
-		.aprsis_server_address = _GSM_APRSIS_ADDRES};
+		.aprsis_server_address = _GSM_APRSIS_ADDRES };
 #endif
 
-const config_data_compatibility_version_t __attribute__ ((
-	section (".config_section_default.compat"))) config_data_compatibility_default = {
-	.mode_block_compatiblity_number = 0xFFFFFFFFFFFFFFFFULL,
-	.basic_block_compatiblity_number = 0xFFFFFFFFFFFFFFFFULL,
-	.sources_block_compatiblity_number = 0xFFFFFFFFFFFFFFFFULL,
-	.umb_block_compatiblity_number = 0xFFFFFFFFFFFFFFFFULL,
-	.rtu_block_compatiblity_number = 0xFFFFFFFFFFFFFFFFULL,
-	.gsm_block_compatiblity_number = 0xFFFFFFFFFFFFFFFFULL,
-	.seventh_block_compatibility_number = 0xFFFFFFFFFFFFFFFFULL,
-	.eight_block_compatibility_number = 0xFFFFFFFFFFFFFFFFULL};
+// clang-format on
+
+const config_data_compatibility_version_t
+__attribute__ ((section (".config_section_default.compat"))) config_data_compatibility_default = {
+		.mode_block_compatiblity_number =
+		CONFIG_DATA_COMPAT_CHECKSUM(CONFIG_DATA_COMPAT_FANET_TRX_LATLON)
+				| CONFIG_DATA_COMPAT_BIT(CONFIG_DATA_COMPAT_FANET_TRX_LATLON),
+		.basic_block_compatiblity_number =
+		CONFIG_DATA_COMPAT_CHECKSUM(CONFIG_DATA_COMPAT_FANET_TRX_LATLON)
+				| CONFIG_DATA_COMPAT_BIT(CONFIG_DATA_COMPAT_FANET_TRX_LATLON),
+		.sources_block_compatiblity_number = 0xFFFFFFFFFFFFFFFFULL,
+		.umb_block_compatiblity_number = 0xFFFFFFFFFFFFFFFFULL,
+		.rtu_block_compatiblity_number = 0xFFFFFFFFFFFFFFFFULL,
+		.gsm_block_compatiblity_number = 0xFFFFFFFFFFFFFFFFULL,
+		.seventh_block_compatibility_number = 0xFFFFFFFFFFFFFFFFULL,
+		.eight_block_compatibility_number = 0xFFFFFFFFFFFFFFFFULL };

@@ -385,6 +385,7 @@ const config_data_wx_sources_t *main_config_data_wx_sources = 0;
 const config_data_umb_t *main_config_data_umb = 0;
 const config_data_rtu_t *main_config_data_rtu = 0;
 const config_data_gsm_t *main_config_data_gsm = 0;
+const config_data_compatibility_version_t *main_config_data_compat = 0;
 
 uint32_t main_flash_log_start = MEMORY_MAP_EVENT_LOG_START;
 uint32_t main_flash_log_end = MEMORY_MAP_EVENT_LOG_END;
@@ -866,13 +867,11 @@ int main (int argc, char *argv[])
 		system_set_rtc_time (main_hour, main_minute, main_second);
 	}
 
-	event_log_sync (EVENT_TIMESYNC,
+	event_log_sync_triple (EVENT_TIMESYNC,
 					EVENT_SRC_MAIN,
-					EVENTS_MAIN_TIMESYNC_BOOTUP,
-					0,
-					BUILD_YEAR,
-					BUILD_MONTH,
-					BUILD_DAY,
+					EVENTS_MAIN_TIMESYNC_BOOTUP2,
+					BUILD_YEAR, BUILD_MONTH,
+					BUILD_DAY, BUILD_HOUR, BUILD_MINUTE,
 					text_get_uint32_from_string (SW_VER, 0),
 					csr_register_at_bootup);
 
@@ -900,10 +899,7 @@ int main (int argc, char *argv[])
 				0x00,
 				MEMORY_MAP_SRAM2_LOG_AREA_END - MEMORY_MAP_SRAM2_LOG_AREA_START);
 
-		//	  nvm_test_prefill();
 	}
-
-	// nvm_event_log_find_first_oldest();
 
 	// if first section has wrong CRC and it hasn't been restored before
 	if ((main_crc_result & 0x01) == 0 &&
@@ -997,6 +993,9 @@ int main (int argc, char *argv[])
 	else {
 		configuration_handler_load_configuration (REGION_DEFAULT);
 	}
+
+	// check checksums for compatibility words
+	const uint32_t basic_compat_valid = configuration_handler_check_compat_checksum(main_config_data_compat->basic_block_compatiblity_number);
 
 	// set function for left button
 	main_button_one_left = configuration_get_left_button ();

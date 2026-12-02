@@ -66,6 +66,7 @@ extern const config_data_rtu_t *main_config_data_rtu;
 #ifdef PARAMETEO
 extern const config_data_gsm_t *main_config_data_gsm;
 #endif
+const config_data_compatibility_version_t *main_config_data_compat;
 
 extern int32_t main_wx_sensors_pool_timer;
 extern int32_t main_one_minute_pool_timer;

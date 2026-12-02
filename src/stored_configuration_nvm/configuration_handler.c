@@ -86,6 +86,8 @@ const config_data_rtu_t *config_data_rtu_first_ptr =
 	(const config_data_rtu_t *)(CONFIG_SECTION_FIRST_START + CONFIG_RTU_OFFSET);
 const config_data_gsm_t *config_data_gsm_first_ptr =
 	(const config_data_gsm_t *)(CONFIG_SECTION_FIRST_START + CONFIG_GSM_OFFSET);
+const config_data_compatibility_version_t *config_data_compat_first_ptr =
+	(const config_data_compatibility_version_t *)(CONFIG_SECTION_FIRST_START + CONFIG_COMPAT_OFFSET);
 
 const config_data_mode_t *config_data_mode_second_ptr =
 	(const config_data_mode_t *)(CONFIG_SECTION_SECOND_START + CONFIG_MODE_OFSET);
@@ -99,6 +101,8 @@ const config_data_rtu_t *config_data_rtu_second_ptr =
 	(const config_data_rtu_t *)(CONFIG_SECTION_SECOND_START + CONFIG_RTU_OFFSET);
 const config_data_gsm_t *config_data_gsm_second_ptr =
 	(const config_data_gsm_t *)(CONFIG_SECTION_SECOND_START + CONFIG_GSM_OFFSET);
+const config_data_compatibility_version_t *config_data_compat_second_ptr =
+	(const config_data_compatibility_version_t *)(CONFIG_SECTION_SECOND_START + CONFIG_COMPAT_OFFSET);
 
 const config_data_gsm_t *config_data_gsm_default_ptr =
 	(const config_data_gsm_t *)&config_data_gsm_default;
@@ -122,6 +126,7 @@ extern volatile const config_data_mode_t config_data_mode_default;
 extern volatile const config_data_umb_t config_data_umb_default;
 extern volatile const config_data_rtu_t config_data_rtu_default;
 extern volatile const config_data_wx_sources_t config_data_wx_sources_default;
+extern volatile const config_data_compatibility_version_t config_data_compatibility_default;
 
 configuration_handler_region_t configuration_handler_loaded;
 
@@ -283,6 +288,42 @@ static int configuration_handler_program_data (volatile void *source, volatile v
 
 	// lock the memory back
 	FLASH_Lock ();
+
+	return out;
+}
+
+uint32_t configuration_handler_check_compat_checksum (uint64_t in)
+{
+	uint32_t out = 0;
+
+	// check if this is erased memory
+	if (in == 0xFFFFFFFFFFFFFFFFULL) {
+		return 0xFFFFFFFFU;	// early return with a magic word
+							// although a caller of this function
+							// doesn't really care exact return value
+							// if it is not 0. An Error is simply an error
+	}
+
+	// extract checksum
+	const uint8_t checksum = (in >> CONFIG_DATA_COMPAT_CHECKSUM_OFFSET) & 0xFU;
+
+	// iterate through all bits
+	for (unsigned i = 0; i < CONFIG_DATA_COMPAT_CHECKSUM_OFFSET; i++) {
+		const uint8_t bit = (in >> i) & 0x1U;
+
+		// ad this bit to local checksum value
+		out += bit;
+	}
+
+	// compare a result of bit summing to the checksum from the compat word
+	if ((out & 0xFU) == checksum) {
+		// return zero means that it is ok
+		out = 0;
+	}
+	else {
+		;	// returning non-zero means an error
+	}
+
 
 	return out;
 }
@@ -647,6 +688,7 @@ void configuration_handler_load_configuration (configuration_handler_region_t re
 		main_config_data_wx_sources = &config_data_wx_sources_default;
 		main_config_data_umb = &config_data_umb_default;
 		main_config_data_rtu = &config_data_rtu_default;
+		main_config_data_compat = &config_data_compatibility_default;
 	}
 	else if (region == REGION_FIRST) {
 		config_running_pgm_counter = config_data_pgm_cntr_first;
@@ -656,6 +698,7 @@ void configuration_handler_load_configuration (configuration_handler_region_t re
 		main_config_data_wx_sources = config_data_wx_sources_first_ptr;
 		main_config_data_umb = config_data_umb_first_ptr;
 		main_config_data_rtu = config_data_rtu_first_ptr;
+		main_config_data_compat = config_data_compat_first_ptr;
 	}
 	else if (region == REGION_SECOND) {
 		config_running_pgm_counter = config_data_pgm_cntr_second;
@@ -665,6 +708,7 @@ void configuration_handler_load_configuration (configuration_handler_region_t re
 		main_config_data_wx_sources = config_data_wx_sources_second_ptr;
 		main_config_data_umb = config_data_umb_second_ptr;
 		main_config_data_rtu = config_data_rtu_second_ptr;
+		main_config_data_compat = config_data_compat_second_ptr;
 	}
 	else {
 		;
