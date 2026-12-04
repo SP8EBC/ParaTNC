@@ -67,7 +67,7 @@ const uint32_t *const config_section_default_start = (const uint32_t *)CONFIG_SE
 uint8_t config_engineering_1 = 0xFFU;
 uint8_t config_engineering_2 = 0xFFU;
 
-#define STRUCT_COUNT 6
+#define STRUCT_COUNT 7
 
 const uint16_t *config_data_pgm_cntr_first_ptr =
 	(uint16_t *)(CONFIG_SECTION_FIRST_START + CONFIG_MODE_PGM_CNTR);
@@ -87,7 +87,8 @@ const config_data_rtu_t *config_data_rtu_first_ptr =
 const config_data_gsm_t *config_data_gsm_first_ptr =
 	(const config_data_gsm_t *)(CONFIG_SECTION_FIRST_START + CONFIG_GSM_OFFSET);
 const config_data_compatibility_version_t *config_data_compat_first_ptr =
-	(const config_data_compatibility_version_t *)(CONFIG_SECTION_FIRST_START + CONFIG_COMPAT_OFFSET);
+	(const config_data_compatibility_version_t *)(CONFIG_SECTION_FIRST_START +
+												  CONFIG_COMPAT_OFFSET);
 
 const config_data_mode_t *config_data_mode_second_ptr =
 	(const config_data_mode_t *)(CONFIG_SECTION_SECOND_START + CONFIG_MODE_OFSET);
@@ -102,7 +103,8 @@ const config_data_rtu_t *config_data_rtu_second_ptr =
 const config_data_gsm_t *config_data_gsm_second_ptr =
 	(const config_data_gsm_t *)(CONFIG_SECTION_SECOND_START + CONFIG_GSM_OFFSET);
 const config_data_compatibility_version_t *config_data_compat_second_ptr =
-	(const config_data_compatibility_version_t *)(CONFIG_SECTION_SECOND_START + CONFIG_COMPAT_OFFSET);
+	(const config_data_compatibility_version_t *)(CONFIG_SECTION_SECOND_START +
+												  CONFIG_COMPAT_OFFSET);
 
 const config_data_gsm_t *config_data_gsm_default_ptr =
 	(const config_data_gsm_t *)&config_data_gsm_default;
@@ -298,7 +300,7 @@ uint32_t configuration_handler_check_compat_checksum (uint64_t in)
 
 	// check if this is erased memory
 	if (in == 0xFFFFFFFFFFFFFFFFULL) {
-		return 0xFFFFFFFFU;	// early return with a magic word
+		return 0xFFFFFFFFU; // early return with a magic word
 							// although a caller of this function
 							// doesn't really care exact return value
 							// if it is not 0. An Error is simply an error
@@ -311,9 +313,14 @@ uint32_t configuration_handler_check_compat_checksum (uint64_t in)
 	for (unsigned i = 0; i < CONFIG_DATA_COMPAT_CHECKSUM_OFFSET; i++) {
 		const uint8_t bit = (in >> i) & 0x1U;
 
-		// ad this bit to local checksum value
-		out += bit;
+		if (bit != 0) {
+			// add this bit offset to local checksum value
+			out += i;
+		}
 	}
+
+	// checksum calculation adds one, to detect memory programmed to all zeros
+	out += 1;
 
 	// compare a result of bit summing to the checksum from the compat word
 	if ((out & 0xFU) == checksum) {
@@ -321,9 +328,8 @@ uint32_t configuration_handler_check_compat_checksum (uint64_t in)
 		out = 0;
 	}
 	else {
-		;	// returning non-zero means an error
+		; // returning non-zero means an error
 	}
-
 
 	return out;
 }
@@ -460,6 +466,11 @@ uint32_t configuration_handler_restore_default_first (void)
 				target = (void *)config_data_gsm_first_ptr;
 				size = sizeof (config_data_gsm_t);
 				break;
+			case 6:
+				source = (void *)&config_data_compatibility_default;
+				target = (void *)config_data_compat_first_ptr;
+				size = sizeof (config_data_compatibility_version_t);
+				break;
 			}
 
 			// program data
@@ -595,6 +606,12 @@ uint32_t configuration_handler_restore_default_second (void)
 				target = (void *)config_data_gsm_second_ptr;
 				size = sizeof (config_data_gsm_t);
 				break;
+			case 6:
+				source = (void *)&config_data_compatibility_default;
+				target = (void *)config_data_compat_second_ptr;
+				size = sizeof (config_data_compatibility_version_t);
+				break;
+
 			}
 
 			// program data

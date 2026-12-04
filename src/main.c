@@ -868,12 +868,15 @@ int main (int argc, char *argv[])
 	}
 
 	event_log_sync_triple (EVENT_TIMESYNC,
-					EVENT_SRC_MAIN,
-					EVENTS_MAIN_TIMESYNC_BOOTUP2,
-					BUILD_YEAR, BUILD_MONTH,
-					BUILD_DAY, BUILD_HOUR, BUILD_MINUTE,
-					text_get_uint32_from_string (SW_VER, 0),
-					csr_register_at_bootup);
+						   EVENT_SRC_MAIN,
+						   EVENTS_MAIN_TIMESYNC_BOOTUP2,
+						   BUILD_YEAR,
+						   BUILD_MONTH,
+						   BUILD_DAY,
+						   BUILD_HOUR,
+						   BUILD_MINUTE,
+						   text_get_uint32_from_string (SW_VER, 0),
+						   csr_register_at_bootup);
 
 	// initializing variables & arrays in rte_wx
 	rte_wx_init ();
@@ -898,7 +901,6 @@ int main (int argc, char *argv[])
 		memset ((void *)MEMORY_MAP_SRAM2_LOG_AREA_START,
 				0x00,
 				MEMORY_MAP_SRAM2_LOG_AREA_END - MEMORY_MAP_SRAM2_LOG_AREA_START);
-
 	}
 
 	// if first section has wrong CRC and it hasn't been restored before
@@ -995,7 +997,21 @@ int main (int argc, char *argv[])
 	}
 
 	// check checksums for compatibility words
-	const uint32_t basic_compat_valid = configuration_handler_check_compat_checksum(main_config_data_compat->basic_block_compatiblity_number);
+	const uint32_t basic_compat_valid = configuration_handler_check_compat_checksum (
+		main_config_data_compat->basic_block_compatiblity_number);
+
+	const uint32_t mode_compat_valid = configuration_handler_check_compat_checksum (
+		main_config_data_compat->mode_block_compatiblity_number);
+
+	if ((basic_compat_valid != 0) || (mode_compat_valid != 0)) {
+		event_log_sync (EVENT_WARNING,
+						EVENT_SRC_MAIN,
+						EVENTS_MAIN_WARN_COMPATIBILITY_CHECKSUM_FAIL,
+						0, 0,
+						0, 0,
+						basic_compat_valid,
+						mode_compat_valid);
+	}
 
 	// set function for left button
 	main_button_one_left = configuration_get_left_button ();

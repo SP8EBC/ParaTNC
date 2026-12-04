@@ -516,11 +516,15 @@ typedef struct __attribute__ ((aligned (4))) config_data_gsm_t {
 
 } config_data_gsm_t;
 
-#define CONFIG_DATA_COMPAT_CHECKSUM_OFFSET		60ULL
-#define CONFIG_DATA_COMPAT_CHECKSUM(val)		((val) & 0xFULL) << CONFIG_DATA_COMPAT_CHECKSUM_OFFSET
-#define CONFIG_DATA_COMPAT_BIT(val)				(1 << val)
 
-#define CONFIG_DATA_COMPAT_FANET_TRX_LATLON		(1)
+#define CONFIG_DATA_COMPAT_SET_BITS(ENTRY)					\
+	| (1ULL << (ENTRY))										\
+
+#define CONFIG_DATA_COMPAT_CHECKSUM_ADD_BITS(ENTRY)			\
+	+ ENTRY
+
+#define CONFIG_DATA_COMPAT_CHECKSUM_OFFSET		60ULL
+#define CONFIG_DATA_COMPAT_CHECKSUM(val)		((1 val(CONFIG_DATA_COMPAT_CHECKSUM_ADD_BITS)) & 0xFULL) << CONFIG_DATA_COMPAT_CHECKSUM_OFFSET
 
 /**
  * This structure holds compatibility numbers, which are used to check if
@@ -562,5 +566,14 @@ typedef struct __attribute__ ((aligned (4))) config_data_compatibility_version_t
 
 } config_data_compatibility_version_t;
 
+#define CONFIG_DATA_COMPAT_LAST		(CONFIG_DATA_COMPAT_CHECKSUM_OFFSET - 1)
+#define CONFIG_DATA_COMPAT_FANET_TRX_LATLON		(1)
+
+#define CONFIG_DATA_COMPAT_MODE(ENTRY)						\
+		ENTRY(CONFIG_DATA_COMPAT_FANET_TRX_LATLON)			\
+		ENTRY(CONFIG_DATA_COMPAT_LAST)						\
+
+#define CONFIG_DATA_COMPAT_BASIC(ENTRY)						\
+		ENTRY(CONFIG_DATA_COMPAT_FANET_TRX_LATLON)			\
 
 #endif /* CONFIG_DATA_H_ */

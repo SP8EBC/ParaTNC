@@ -594,17 +594,20 @@ __attribute__ ((section (".config_section_default.gsm"))) config_data_gsm_defaul
 
 // clang-format on
 
-const config_data_compatibility_version_t
-__attribute__ ((section (".config_section_default.compat"))) config_data_compatibility_default = {
-		.mode_block_compatiblity_number =
-		CONFIG_DATA_COMPAT_CHECKSUM(CONFIG_DATA_COMPAT_FANET_TRX_LATLON)
-				| CONFIG_DATA_COMPAT_BIT(CONFIG_DATA_COMPAT_FANET_TRX_LATLON),
-		.basic_block_compatiblity_number =
-		CONFIG_DATA_COMPAT_CHECKSUM(CONFIG_DATA_COMPAT_FANET_TRX_LATLON)
-				| CONFIG_DATA_COMPAT_BIT(CONFIG_DATA_COMPAT_FANET_TRX_LATLON),
-		.sources_block_compatiblity_number = 0xFFFFFFFFFFFFFFFFULL,
-		.umb_block_compatiblity_number = 0xFFFFFFFFFFFFFFFFULL,
-		.rtu_block_compatiblity_number = 0xFFFFFFFFFFFFFFFFULL,
-		.gsm_block_compatiblity_number = 0xFFFFFFFFFFFFFFFFULL,
-		.seventh_block_compatibility_number = 0xFFFFFFFFFFFFFFFFULL,
-		.eight_block_compatibility_number = 0xFFFFFFFFFFFFFFFFULL };
+const config_data_compatibility_version_t __attribute__ ((
+	section (".config_section_default.compat"))) config_data_compatibility_default = {
+
+	.mode_block_compatiblity_number =
+		CONFIG_DATA_COMPAT_CHECKSUM(CONFIG_DATA_COMPAT_MODE) |
+		0 CONFIG_DATA_COMPAT_MODE (CONFIG_DATA_COMPAT_SET_BITS),
+
+	.basic_block_compatiblity_number =
+		CONFIG_DATA_COMPAT_CHECKSUM (CONFIG_DATA_COMPAT_BASIC) |
+		0 CONFIG_DATA_COMPAT_BASIC (CONFIG_DATA_COMPAT_SET_BITS),
+
+	.sources_block_compatiblity_number = 0xFFFFFFFFFFFFFFFFULL,
+	.umb_block_compatiblity_number = 0xFFFFFFFFFFFFFFFFULL,
+	.rtu_block_compatiblity_number = 0xFFFFFFFFFFFFFFFFULL,
+	.gsm_block_compatiblity_number = 0xFFFFFFFFFFFFFFFFULL,
+	.seventh_block_compatibility_number = 0xFFFFFFFFFFFFFFFFULL,
+	.eight_block_compatibility_number = 0xFFFFFFFFFFFFFFFFULL};
