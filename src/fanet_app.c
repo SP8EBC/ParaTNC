@@ -152,6 +152,12 @@ static uint8_t fanet_check_if_coordinates_ok (float lat, float lon)
 	else if (lat == 0.0f) {
 		ok = 0;
 	}
+	else if (lat == NAN) {
+		ok = 0;
+	}
+	else if (lon == NAN) {
+		ok = 0;
+	}
 
 	return ok;
 }
@@ -212,13 +218,13 @@ static void fanet_reset (void)
 }
 
 static uint16_t fanet_generate_id_from_api (config_data_gsm_t const *const gsm)
-{		// first four characters from api_station_name is used to generate FANET id
-		const char a = gsm->api_station_name[0];
-		const char b = gsm->api_station_name[1];
-		const char c = gsm->api_station_name[2];
-		const char d = gsm->api_station_name[3];
+{ // first four characters from api_station_name is used to generate FANET id
+	const char a = gsm->api_station_name[0];
+	const char b = gsm->api_station_name[1];
+	const char c = gsm->api_station_name[2];
+	const char d = gsm->api_station_name[3];
 
-		return (uint16_t)((a - 32 + b - 32) | ((c - 32 + d - 32) << 8));
+	return (uint16_t)((a - 32 + b - 32) | ((c - 32 + d - 32) << 8));
 }
 
 /// ==================================================================================================
@@ -245,7 +251,7 @@ void fanet_test_init (config_data_mode_t const *const mode,
 
 			if ((fanet_src.id == 0xFFFFu) || (fanet_src.id == 0x0000u)) {
 				fanet_src.manufacturer = 0xEBu; // that is always constant
-				fanet_src.id = fanet_generate_id_from_api(gsm_config);
+				fanet_src.id = fanet_generate_id_from_api (gsm_config);
 			}
 			else {
 				fanet_src.manufacturer = 0xECu; // that is always constant
@@ -254,8 +260,8 @@ void fanet_test_init (config_data_mode_t const *const mode,
 
 			if (fanet_check_if_coordinates_ok (coordinates_and_id->fanet_latitude,
 											   coordinates_and_id->fanet_longitude) == 1) {
-				fanet_latitude = coordinates_and_id->latitude;
-				fanet_longitude = coordinates_and_id->longitude;
+				fanet_latitude = coordinates_and_id->fanet_latitude;
+				fanet_longitude = coordinates_and_id->fanet_longitude;
 			}
 			else {
 				// check if coordinates stored in  configuration are valid

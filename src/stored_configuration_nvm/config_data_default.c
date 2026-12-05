@@ -290,8 +290,8 @@ __attribute__ ((section (".config_section_default.basic"))) config_data_basic_de
 #endif
 
 		.fanet_id = 0x0000,
-		.fanet_latitude = NAN,
-		.fanet_longitude = NAN
+		.fanet_latitude = -555.0f,
+		.fanet_longitude = -555.0f
 };
 
 /**
