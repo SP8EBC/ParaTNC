@@ -20,6 +20,7 @@
 #include "LedConfig.h"
 #include "delay.h"
 #include "io.h"
+#include "variant.h"
 
 #include "main_freertos_externs.h"
 
@@ -102,7 +103,7 @@ volatile int fanet_i_value[FANET_SX_RESULT_HISTORY_LN] = {0xEEu};
 extern volatile uint32_t sx1262_busy_counter;
 volatile uint32_t fanet_last_busy_counter = 0xFFFFFFFFu;
 
-
+static uint8_t fanet_enable = 0;
 
 #endif
 
@@ -128,6 +129,32 @@ float fanet_longitude = 19.0567f;
 /// ==================================================================================================
 ///	LOCAL FUNCTIONS
 /// ==================================================================================================
+
+static uint8_t fanet_check_if_coordinates_ok (float lat, float lon)
+{
+	uint8_t ok = 1;
+
+	if (lat < -90.0f) {
+		ok = 0;
+	}
+	else if (lat > 90.0f) {
+		ok = 0;
+	}
+	else if (lon < -180.0f) {
+		ok = 0;
+	}
+	else if (lon > 180.0f) {
+		ok = 0;
+	}
+	else if (lon == 0.0f) {
+		ok = 0;
+	}
+	else if (lat == 0.0f) {
+		ok = 0;
+	}
+
+	return ok;
+}
 
 // this also should be moved to sx1262 driver
 /**
@@ -184,38 +211,80 @@ static void fanet_reset (void)
 	FANET_TURN_ON ();
 }
 
+static uint16_t fanet_generate_id_from_api (config_data_gsm_t const *const gsm)
+{		// first four characters from api_station_name is used to generate FANET id
+		const char a = gsm->api_station_name[0];
+		const char b = gsm->api_station_name[1];
+		const char c = gsm->api_station_name[2];
+		const char d = gsm->api_station_name[3];
+
+		return (uint16_t)((a - 32 + b - 32) | ((c - 32 + d - 32) << 8));
+}
+
 /// ==================================================================================================
 ///	GLOBAL FUNCTIONS
 /// ==================================================================================================
 
-void fanet_test_init (config_data_gsm_t const *const config,
-					  config_data_basic_t const *const coordinates)
+void fanet_test_init (config_data_mode_t const *const mode,
+					  config_data_gsm_t const *const gsm_config,
+					  config_data_basic_t const *const coordinates_and_id,
+					  config_data_compatibility_version_t const *const compat)
 {
 	memset ((void *)fanet_wait_ret_history,
 			0x00,
 			sizeof (FANET_SX_WAIT_RES_TYPE) * FANET_SX_WAIT_NUMBER * FANET_SX_RESULT_HISTORY_LN);
 
-	// first four characters from api_station_name is used to generate FANET id
-	const char a = config->api_station_name[0];
-	const char b = config->api_station_name[1];
-	const char c = config->api_station_name[2];
-	const char d = config->api_station_name[3];
+	fanet_enable = 1;
 
-	fanet_src.manufacturer = 0xEBu; // that is always constant
-	fanet_src.id = (uint16_t)((a - 32 + b - 32) | ((c - 32 + d - 32) << 8));
+	// if configuration contains custom configuration for fanet module
+	if (variant_validate_is_within_flash (compat) &&
+		(compat->basic_block_compatiblity_number & (1ULL << CONFIG_DATA_COMPAT_FANET_TRX_LATLON)) &&
+		(compat->mode_block_compatiblity_number & (1ULL << CONFIG_DATA_COMPAT_FANET_TRX_LATLON))) {
 
-	// latitude is stored in format: DDMM.SSS
-	fanet_latitude = coordinates->latitude / 100.0f;
+		if (mode->fanet_transmit & (FANET_TRANSMIT_WEATHER | FANET_ENABLE)) {
 
-	// longitude is stored in format DDDMM.SSS
-	fanet_longitude = coordinates->longitude / 100.0f;
+			if ((fanet_src.id == 0xFFFFu) || (fanet_src.id == 0x0000u)) {
+				fanet_src.manufacturer = 0xEBu; // that is always constant
+				fanet_src.id = fanet_generate_id_from_api(gsm_config);
+			}
+			else {
+				fanet_src.manufacturer = 0xECu; // that is always constant
+				fanet_src.id = coordinates_and_id->fanet_id;
+			}
+
+			if (fanet_check_if_coordinates_ok (coordinates_and_id->fanet_latitude,
+											   coordinates_and_id->fanet_longitude) == 1) {
+				fanet_latitude = coordinates_and_id->latitude;
+				fanet_longitude = coordinates_and_id->longitude;
+			}
+			else {
+				// check if coordinates stored in  configuration are valid
+				// latitude is stored in format: DDMM.SSS
+				fanet_latitude = coordinates_and_id->latitude / 100.0f;
+
+				// longitude is stored in format DDDMM.SSS
+				fanet_longitude = coordinates_and_id->longitude / 100.0f;
+			}
+		}
+		else {
+			fanet_enable = 0; // fanet not enabled in configuration
+		}
+	}
+	else {
+		fanet_enable = 0;
+	}
 }
 
+// clang-format off
 /**
  * Only a test
  */
 int fanet_test (void)
 {
+	if (fanet_enable == 0) {
+		return -1;
+	}
+
 	int i = 1;
 	int current_limit = 0;
 	uint16_t interrupt_mask = 0;
@@ -494,6 +563,7 @@ nok:
 
 	return i;
 }
+// clang-format on
 
 /**
  *

@@ -50,12 +50,15 @@ extern float fanet_longitude;
 ///	GLOBAL FUNCTIONS
 /// ==================================================================================================
 
-void fanet_test_init (config_data_gsm_t const *const config,
-					  config_data_basic_t const *const coordinates);
+void fanet_test_init(
+		config_data_mode_t const *const mode,
+		config_data_gsm_t const *const gsm_config,
+		config_data_basic_t const *const coordinates_and_id,
+		config_data_compatibility_version_t const *const compat);
 
 /**
  * Only a test
  */
-int fanet_test (void);
+int fanet_test(void);
 
 #endif /* FANET_APP_H_ */

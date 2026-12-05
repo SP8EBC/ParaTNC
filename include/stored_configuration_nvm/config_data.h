@@ -14,6 +14,50 @@
  * This is NOT an editable configuration file where ParaTNC settings are made! Do not touch this!
  * Please look at 'station_config.h' instead to set all parameters.
  */
+// clang-format off
+/// ==================================================================================================
+///	X-MACRO HELPERS FOR SETTING BITMASKS IN config_data_compatibility_version_t
+/// ==================================================================================================
+
+/**
+ * Used to set bits in a bitmask. OR operator in front of it is required to accommodate variable
+ * number of bits in bitmask, so variable number of terms in X0macro expansion
+ */
+#define CONFIG_DATA_COMPAT_SET_BITS(ENTRY)					\
+	| (1ULL << (ENTRY))										\
+
+/**
+ * Each position (offset in a bitmask) is added to the checksum value. The checksum itself
+ * is required to detect erased memory, what might be left during update from old versions
+ */
+#define CONFIG_DATA_COMPAT_CHECKSUM_ADD_BITS(ENTRY)			\
+	+ ENTRY
+
+#define CONFIG_DATA_COMPAT_CHECKSUM_OFFSET		60ULL
+#define CONFIG_DATA_COMPAT_CHECKSUM(val)		((1 val(CONFIG_DATA_COMPAT_CHECKSUM_ADD_BITS)) & 0xFULL) << CONFIG_DATA_COMPAT_CHECKSUM_OFFSET
+
+
+/// ==================================================================================================
+///	BITS SET IN BITMASKS IN config_data_compatibility_version_t
+/// ==================================================================================================
+#define CONFIG_DATA_COMPAT_LAST					(CONFIG_DATA_COMPAT_CHECKSUM_OFFSET - 1)
+#define CONFIG_DATA_COMPAT_FANET_TRX_LATLON		(1)
+
+/// ==================================================================================================
+///	CONFIGURATION OF X-MACRO HELPERS GENERATING BITMASKS IN config_data_compatibility_version_t
+/// ==================================================================================================
+#define CONFIG_DATA_COMPAT_MODE(ENTRY)						\
+		ENTRY(CONFIG_DATA_COMPAT_FANET_TRX_LATLON)			\
+		ENTRY(CONFIG_DATA_COMPAT_LAST)						\
+
+#define CONFIG_DATA_COMPAT_BASIC(ENTRY)						\
+		ENTRY(CONFIG_DATA_COMPAT_FANET_TRX_LATLON)
+
+// clang-format on
+
+/// ==================================================================================================
+///	GLOBAL TYPEDEFS
+/// ==================================================================================================
 
 /**
  * This enum is used to configure how the ParaMETEO controller will switch to different powersave
@@ -48,6 +92,9 @@ typedef struct __attribute__ ((aligned (4))) config_data_mode_t {
 
 #define WX_DUST_SDS011_PWM	  (1 << 1)
 #define WX_DUST_SDS011_SERIAL (1 << 2)
+
+#define FANET_ENABLE			(1)
+#define FANET_TRANSMIT_WEATHER	(1 << 1)
 
 	uint8_t digi;
 
@@ -270,6 +317,11 @@ BUTTON_RESET_GSM_GPRS = 6,
 	 * if for some reason they should be transmitted with different one
 	 */
 	float fanet_latitude;
+
+	/**
+	 * introduced in FA11
+	 */
+	uint16_t fanet_id;
 
 } config_data_basic_t;
 
@@ -516,16 +568,6 @@ typedef struct __attribute__ ((aligned (4))) config_data_gsm_t {
 
 } config_data_gsm_t;
 
-
-#define CONFIG_DATA_COMPAT_SET_BITS(ENTRY)					\
-	| (1ULL << (ENTRY))										\
-
-#define CONFIG_DATA_COMPAT_CHECKSUM_ADD_BITS(ENTRY)			\
-	+ ENTRY
-
-#define CONFIG_DATA_COMPAT_CHECKSUM_OFFSET		60ULL
-#define CONFIG_DATA_COMPAT_CHECKSUM(val)		((1 val(CONFIG_DATA_COMPAT_CHECKSUM_ADD_BITS)) & 0xFULL) << CONFIG_DATA_COMPAT_CHECKSUM_OFFSET
-
 /**
  * This structure holds compatibility numbers, which are used to check if
  * configuration data stored in the NVM is compatible with running software.
@@ -565,15 +607,5 @@ typedef struct __attribute__ ((aligned (4))) config_data_compatibility_version_t
 	uint64_t eight_block_compatibility_number;
 
 } config_data_compatibility_version_t;
-
-#define CONFIG_DATA_COMPAT_LAST		(CONFIG_DATA_COMPAT_CHECKSUM_OFFSET - 1)
-#define CONFIG_DATA_COMPAT_FANET_TRX_LATLON		(1)
-
-#define CONFIG_DATA_COMPAT_MODE(ENTRY)						\
-		ENTRY(CONFIG_DATA_COMPAT_FANET_TRX_LATLON)			\
-		ENTRY(CONFIG_DATA_COMPAT_LAST)						\
-
-#define CONFIG_DATA_COMPAT_BASIC(ENTRY)						\
-		ENTRY(CONFIG_DATA_COMPAT_FANET_TRX_LATLON)			\
 
 #endif /* CONFIG_DATA_H_ */

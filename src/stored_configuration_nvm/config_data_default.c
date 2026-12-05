@@ -16,6 +16,8 @@
 
 #include "station_config.h"
 
+#include "math.h"
+
 // clang-format off
 
 #ifndef _RTU_SLAVE_LENGHT_1
@@ -175,6 +177,10 @@ __attribute__ ((section (".config_section_default.mode"))) config_data_mode_defa
 		.powersave_aggresive_schedule_stop = 100,
 #endif
 
+#if (defined _FANET_TX_METEO)
+		.fanet_receive = FANET_ENABLE,
+		.fanet_transmit = FANET_ENABLE | FANET_TRANSMIT_WEATHER
+#endif
 		};
 
 /**
@@ -283,7 +289,10 @@ __attribute__ ((section (".config_section_default.basic"))) config_data_basic_de
 		.wx_transmit_period_forced_aggresive_pwrsave = 100,
 #endif
 
-		};
+		.fanet_id = 0x0000,
+		.fanet_latitude = NAN,
+		.fanet_longitude = NAN
+};
 
 /**
  * Data sources for different parameters

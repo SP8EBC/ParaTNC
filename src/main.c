@@ -136,8 +136,8 @@
 
 // clang-format on
 
-#include "main.h"
 #include "build_datetime.h"
+#include "main.h"
 #include "main_freertos_externs.h"
 #include "main_gsm_pool_handler.h"
 
@@ -722,6 +722,7 @@ static void main_callback_timer_aprsis_descr (TimerHandle_t xTimer)
  */
 static void message_callback (struct AX25Msg *msg)
 {
+	(void)msg;
 	it_handlers_freertos_proxy |= IT_HANDLERS_PROXY_NEW_RADIO_MESSAGE_EV;
 	NVIC_SetPendingIRQ (EXTI0_IRQn);
 }
@@ -1003,6 +1004,7 @@ int main (int argc, char *argv[])
 	const uint32_t mode_compat_valid = configuration_handler_check_compat_checksum (
 		main_config_data_compat->mode_block_compatiblity_number);
 
+	// clang-format off
 	if ((basic_compat_valid != 0) || (mode_compat_valid != 0)) {
 		event_log_sync (EVENT_WARNING,
 						EVENT_SRC_MAIN,
@@ -1012,6 +1014,7 @@ int main (int argc, char *argv[])
 						basic_compat_valid,
 						mode_compat_valid);
 	}
+	// clang-format on
 
 	// set function for left button
 	main_button_one_left = configuration_get_left_button ();
@@ -1380,7 +1383,7 @@ int main (int argc, char *argv[])
 	i = 0;
 
 	// do not disable watchdog when MCU halts on breakpoints
-	DBGMCU->APB1FZR1 &= (0xFFFFFFFF ^ DBGMCU_APB1FZR1_DBG_IWDG_STOP);
+//	DBGMCU->APB1FZR1 &= (0xFFFFFFFF ^ DBGMCU_APB1FZR1_DBG_IWDG_STOP);
 
 #endif
 
@@ -1584,9 +1587,15 @@ int main (int argc, char *argv[])
 
 	sx1262_init ();
 
-	fanet_test_init (main_config_data_gsm, main_config_data_basic);
-
-	// rte_main_battery_voltage = io_vbat_meas_get_synchro();
+	if ((mode_compat_valid == 0) && (basic_compat_valid == 0)) {
+		fanet_test_init (main_config_data_mode,
+						 main_config_data_gsm,
+						 main_config_data_basic,
+						 main_config_data_compat);
+	}
+	else {
+		fanet_test_init (main_config_data_mode, main_config_data_gsm, main_config_data_basic, NULL);
+	}
 
 	supervisor_iam_alive (SUPERVISOR_THREAD_MAIN_LOOP);
 

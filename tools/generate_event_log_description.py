@@ -45,8 +45,13 @@ PARAMS_OUTPUT_ORDER = ["param", "param2", "wparam", "wparam2", "wparam3", "lpara
 CALL_RE = re.compile(r"\bevent_log_sync(_triple)?\s*\(")
 
 
-def warn(msg):
-    print("WARNING: " + msg, file=sys.stderr)
+def warn(msg, location=None):
+    # "file:line: warning: msg" is recognized by Eclipse CDT GCC error parser
+    # as a warning; without the "warning:" keyword it would be treated as error
+    if location:
+        print("%s: warning: %s" % (location, msg), file=sys.stdout)
+    else:
+        print("warning: " + msg, file=sys.stdout)
 
 
 def read(path):
@@ -243,11 +248,11 @@ def find_calls(path, root):
         line_start = text.rfind("\n", 0, m.start()) + 1
         if re.search(r"\b(int8_t|void)\s*$", text[line_start:m.start()]):
             continue
+        line = text.count("\n", 0, m.start()) + 1
         close = matching_paren(text, m.end() - 1)
         if close < 0:
-            warn("%s: unbalanced parenthesis in call" % rel)
+            warn("unbalanced parenthesis in call", "%s:%d" % (rel, line))
             continue
-        line = text.count("\n", 0, m.start()) + 1
         yield rel, line, m.group(1) is not None, split_args(text[m.end():close])
 
 
@@ -257,7 +262,7 @@ def to_number(expr, values, what, location):
     v = parse_int(expr)
     if v is not None:
         return v
-    warn("%s: can't resolve %s '%s' to a number, storing as text" % (location, what, expr))
+    warn("can't resolve %s '%s' to a number, storing as text" % (what, expr), location)
     return expr
 
 
@@ -283,19 +288,19 @@ def generate(root, with_location):
                     location = "%s:%d" % (rel, line)
                     names = PARAMS_TRIPLE if triple else PARAMS_SYNC
                     if len(args) != 3 + len(names):
-                        warn("%s: unexpected number of arguments (%d), skipping"
-                             % (location, len(args)))
+                        warn("unexpected number of arguments (%d), skipping" % len(args),
+                             location)
                         continue
 
                     severity, source, event_id = args[0:3]
                     var = id_to_str.get((source, event_id))
                     if var is None:
-                        warn("%s: %s / %s not handled in event_id_to_str"
-                             % (location, source, event_id))
+                        warn("%s / %s not handled in event_id_to_str" % (source, event_id),
+                             location)
                         event_string = ""
                     elif var not in strings:
-                        warn("%s: string variable %s not found in %s"
-                             % (location, var, EVENT_LOG_STRINGS_H))
+                        warn("string variable %s not found in %s" % (var, EVENT_LOG_STRINGS_H),
+                             location)
                         event_string = ""
                     else:
                         event_string = strings[var]
@@ -353,7 +358,7 @@ def main():
         with open(a.output, "w", encoding="utf-8") as f:
             f.write(result + "\n")
         print("Written %d events to %s" % (result.count('"eventId"'), a.output),
-              file=sys.stderr)
+              file=sys.stdout)
     else:
         print(result)
 
