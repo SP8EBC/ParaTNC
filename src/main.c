@@ -136,8 +136,8 @@
 
 // clang-format on
 
-#include "build_datetime.h"
 #include "main.h"
+#include "build_datetime.h"
 #include "main_freertos_externs.h"
 #include "main_gsm_pool_handler.h"
 
@@ -1383,7 +1383,7 @@ int main (int argc, char *argv[])
 	i = 0;
 
 	// do not disable watchdog when MCU halts on breakpoints
-//	DBGMCU->APB1FZR1 &= (0xFFFFFFFF ^ DBGMCU_APB1FZR1_DBG_IWDG_STOP);
+	//	DBGMCU->APB1FZR1 &= (0xFFFFFFFF ^ DBGMCU_APB1FZR1_DBG_IWDG_STOP);
 
 #endif
 
@@ -1587,7 +1587,8 @@ int main (int argc, char *argv[])
 
 	sx1262_init ();
 
-	if ((mode_compat_valid == 0) && (basic_compat_valid == 0)) {
+	if ((mode_compat_valid == CONFIGURATION_HANDLER_COMPAT_VALID_OK) &&
+		(basic_compat_valid == CONFIGURATION_HANDLER_COMPAT_VALID_OK)) {
 		fanet_test_init (main_config_data_mode,
 						 main_config_data_gsm,
 						 main_config_data_basic,

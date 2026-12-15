@@ -2,11 +2,11 @@
 #define BUILD_FULLYEAR 	2026
 #define BUILD_YEAR 	26
 #define BUILD_MONTH 	12
-#define BUILD_DAY 	5
-#define BUILD_HOUR 	17
-#define BUILD_MINUTE 	45
-#define BUILD_SECOND 	3
-#define BUILD_SWVERSTR 	"05122026"
-#define BUILD_SWVERTIME 	"174503"
+#define BUILD_DAY 	15
+#define BUILD_HOUR 	19
+#define BUILD_MINUTE 	16
+#define BUILD_SECOND 	58
+#define BUILD_SWVERSTR 	"15122026"
+#define BUILD_SWVERTIME 	"191658"
 
 #endif

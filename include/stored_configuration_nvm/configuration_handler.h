@@ -11,6 +11,8 @@
 #include "kiss_communication/types/kiss_communication_nrc_t.h"
 #include <stdint.h>
 
+#define CONFIGURATION_HANDLER_COMPAT_VALID_OK		(0u)
+
 typedef enum configuration_handler_region_t {
 	REGION_DEFAULT,
 	REGION_FIRST,

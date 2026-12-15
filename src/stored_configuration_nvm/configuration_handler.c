@@ -325,7 +325,7 @@ uint32_t configuration_handler_check_compat_checksum (uint64_t in)
 	// compare a result of bit summing to the checksum from the compat word
 	if ((out & 0xFU) == checksum) {
 		// return zero means that it is ok
-		out = 0;
+		out = CONFIGURATION_HANDLER_COMPAT_VALID_OK;
 	}
 	else {
 		; // returning non-zero means an error
